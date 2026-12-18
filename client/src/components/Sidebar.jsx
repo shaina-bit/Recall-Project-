@@ -1,4 +1,11 @@
-import { BookOpen, LayoutDashboard, Library, Heart, Tags } from "lucide-react";
+import {
+  BookOpen,
+  LayoutDashboard,
+  Library,
+  Heart,
+  Tags,
+  Sparkles,
+} from "lucide-react";
 
 function Sidebar({ activePage, setActivePage }) {
   const navigation = [
@@ -11,11 +18,16 @@ function Sidebar({ activePage, setActivePage }) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <BookOpen size={25} />
-        <span>recall.</span>
+        <BookOpen size={27} strokeWidth={2.3} />
+        <span>
+          recall<span className="brand-dot">.</span>
+        </span>
       </div>
 
-      <p className="sidebar-label">YOUR SPACE</p>
+      <div className="sidebar-intro">
+        <span className="sidebar-label">YOUR LITTLE WORLD</span>
+        <span className="sidebar-decoration">✳</span>
+      </div>
 
       <nav>
         {navigation.map((item) => {
@@ -27,15 +39,20 @@ function Sidebar({ activePage, setActivePage }) {
               className={`nav-item ${activePage === item.name ? "active" : ""}`}
               onClick={() => setActivePage(item.name)}
             >
-              <Icon size={18} />
+              <Icon size={19} />
               <span>{item.name}</span>
+              {activePage === item.name && (
+                <Sparkles size={13} className="nav-sparkle" />
+              )}
             </button>
           );
         })}
       </nav>
 
       <div className="sidebar-footer">
-        A little place for everything worth remembering.
+        <span className="footer-sparkle">✳</span>
+        <p>A little place for everything worth remembering.</p>
+        <span className="footer-caption">MADE OF LITTLE THINGS ♡</span>
       </div>
     </aside>
   );
