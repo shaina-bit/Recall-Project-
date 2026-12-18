@@ -12,13 +12,14 @@ const itemSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ["Book", "Article", "Music", "Movie", "Podcast", "Video"],
+      trim: true,
+      maxlength: 50,
     },
 
     creator: {
       type: String,
       trim: true,
-      required: true, // ① creator now required
+      default: "",
     },
 
     url: {

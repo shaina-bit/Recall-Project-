@@ -1,15 +1,33 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { FolderOpen, SlidersHorizontal } from "lucide-react";
 import ItemCard from "../components/ItemCard";
 
 function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
 
-  const visibleItems = items.filter((item) => {
-    const categoryMatch = category === "All" || item.category === category;
-    const statusMatch = status === "All" || item.status === status;
-    return categoryMatch && statusMatch;
-  });
+  // Automatically collect categories from saved items.
+  const categories = useMemo(() => {
+    return [
+      ...new Set(items.map((item) => item.category).filter(Boolean)),
+    ].sort((a, b) => a.localeCompare(b));
+  }, [items]);
+
+  // Apply category and status filters.
+  const visibleItems = useMemo(() => {
+    return items.filter((item) => {
+      const categoryMatch = category === "All" || item.category === category;
+
+      const statusMatch = status === "All" || item.status === status;
+
+      return categoryMatch && statusMatch;
+    });
+  }, [items, category, status]);
+
+  const resetFilters = () => {
+    setCategory("All");
+    setStatus("All");
+  };
 
   return (
     <section className="page-content">
@@ -18,33 +36,63 @@ function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
           <span className="header-eyebrow">
             {isFavorites ? "THE SPECIAL ONES" : "YOUR COLLECTION"}
           </span>
+
           <h2>{isFavorites ? "Things you love." : "My Library."}</h2>
-          <p>{visibleItems.length} items in this collection</p>
+
+          <p>
+            {visibleItems.length} {visibleItems.length === 1 ? "item" : "items"}{" "}
+            in this collection
+          </p>
         </div>
       </div>
 
+      {/* Filters */}
       <div className="filter-bar">
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+        <div className="filter-label">
+          <SlidersHorizontal size={16} />
+          <span>Filter by</span>
+        </div>
+
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          aria-label="Filter by category"
+        >
           <option value="All">All categories</option>
-          {["Book", "Article", "Music", "Movie", "Podcast", "Video"].map(
-            (c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ),
-          )}
+
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
         </select>
 
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          aria-label="Filter by status"
+        >
           <option value="All">All statuses</option>
+
           {["Want to", "In Progress", "Completed"].map((s) => (
             <option key={s} value={s}>
               {s}
             </option>
           ))}
         </select>
+
+        {(category !== "All" || status !== "All") && (
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={resetFilters}
+          >
+            Clear filters
+          </button>
+        )}
       </div>
 
+      {/* Item collection */}
       {visibleItems.length > 0 ? (
         <div className="items-grid">
           {visibleItems.map((item) => (
@@ -59,9 +107,31 @@ function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
         </div>
       ) : (
         <div className="empty-state">
-          <span>✦</span>
-          <h3>Nothing here just yet.</h3>
-          <p>Try another filter or add something to your collection.</p>
+          <span>
+            <FolderOpen size={30} />
+          </span>
+
+          <h3>
+            {items.length === 0
+              ? "Your collection is waiting."
+              : "Nothing found here just yet."}
+          </h3>
+
+          <p>
+            {items.length === 0
+              ? "Start saving the things you want to remember."
+              : "Try changing your filters to find what you're looking for."}
+          </p>
+
+          {items.length > 0 && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={resetFilters}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
     </section>

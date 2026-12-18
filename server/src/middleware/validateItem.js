@@ -1,126 +1,108 @@
-// src/middleware/validateItem.js
-// ---------------------------------------------------------------
-// Custom validation for POST and PUT request bodies.
-// ---------------------------------------------------------------
+const VALID_STATUSES = ["Want to", "In Progress", "Completed"];
 
-const VALID_CATEGORIES = [
-  'Book',
-  'Article',
-  'Music',
-  'Movie',
-  'Podcast',
-  'Video'
-];
-
-const VALID_STATUSES = [
-  'Want to',
-  'In Progress',
-  'Completed'
-];
-
-// Helper – returns an error message string or null
 const validateField = (field, value, required) => {
-  if (required && (value === undefined || value === null || value === '')) {
+  if (required && (value === undefined || value === null || value === "")) {
     return `${field} is required`;
   }
 
   if (!required && (value === undefined || value === null)) {
-    // optional fields – just return null if missing
     return null;
   }
 
-  // title – required, non‑empty string, max 200 chars
-  if (field === 'title') {
-    if (typeof value !== 'string' || !value.trim()) {
-      return 'title must be a non‑empty string';
+  if (field === "title") {
+    if (typeof value !== "string" || !value.trim()) {
+      return "title must be a non-empty string";
     }
     if (value.length > 200) {
-      return 'title cannot exceed 200 characters';
+      return "title cannot exceed 200 characters";
     }
   }
 
-  // category – required, one of the allowed values
-  if (field === 'category') {
-    if (!VALID_CATEGORIES.includes(value)) {
-      return `category must be one of: ${VALID_CATEGORIES.join(', ')}`;
+  // Custom category names are now allowed.
+  if (field === "category") {
+    if (typeof value !== "string" || !value.trim()) {
+      return "category must be a non-empty string";
+    }
+    if (value.trim().length > 50) {
+      return "category cannot exceed 50 characters";
     }
   }
 
-  // creator – required, non‑empty string
-  if (field === 'creator') {
-    if (typeof value !== 'string' || !value.trim()) {
-      return 'creator must be a non‑empty string';
+  // Creator is optional.
+  if (field === "creator" && typeof value !== "string") {
+    return "creator must be a string";
+  }
+
+  if (field === "url") {
+    if (value === "") return null;
+
+    if (typeof value !== "string" || !/^https?:\/\/.+/.test(value)) {
+      return "url must start with http:// or https://";
     }
   }
 
-  // url – optional, must start with http:// or https:// if provided
-  if (field === 'url') {
-    if (value === '') {
-      return null; // empty string is treated as "not provided"
-    }
-    if (typeof value !== 'string' || !/^https?:\/\/.+/.test(value)) {
-      return 'url must start with http:// or https://';
+  if (field === "status" && !VALID_STATUSES.includes(value)) {
+    return `status must be one of: ${VALID_STATUSES.join(", ")}`;
+  }
+
+  if (field === "rating") {
+    if (
+      typeof value !== "number" ||
+      !Number.isFinite(value) ||
+      value < 1 ||
+      value > 5
+    ) {
+      return "rating must be a number between 1 and 5";
     }
   }
 
-  // status – if present must be one of the allowed values
-  if (field === 'status') {
-    if (!VALID_STATUSES.includes(value)) {
-      return `status must be one of: ${VALID_STATUSES.join(', ')}`;
-    }
-  }
-
-  // rating – optional number between 1 and 5
-  if (field === 'rating') {
-    if (typeof value !== 'number' || isNaN(value) || value < 1 || value > 5) {
-      return 'rating must be a number between 1 and 5';
-    }
-  }
-
-  // tags – optional array, max 50 items, no case-insensitive duplicates
-  if (field === 'tags') {
+  if (field === "tags") {
     if (!Array.isArray(value)) {
-      return 'tags must be an array';
+      return "tags must be an array";
     }
+
     if (value.length > 50) {
-      return 'tags cannot contain more than 50 items';
+      return "tags cannot contain more than 50 items";
     }
-    const lowerCased = value.map(v => v.toLowerCase());
-    const unique = new Set(lowerCased);
-    if (unique.size !== lowerCased.length) {
-      return 'tags must not contain duplicate values (case-insensitive)';
+
+    if (value.some((tag) => typeof tag !== "string")) {
+      return "tags must contain only strings";
+    }
+
+    const normalized = value.map((tag) => tag.trim().toLowerCase());
+
+    if (new Set(normalized).size !== normalized.length) {
+      return "tags must not contain duplicate values";
     }
   }
 
-  return null; // no error
+  return null;
 };
 
 module.exports = (req, res, next) => {
   const body = req.body;
-
   const errors = [];
 
   const checks = [
-    ['title', true],
-    ['category', true],
-    ['creator', true],
-    ['url', false],
-    ['status', false],
-    ['rating', false],
-    ['tags', false],
+    ["title", true],
+    ["category", true],
+    ["creator", false],
+    ["url", false],
+    ["status", false],
+    ["rating", false],
+    ["tags", false],
   ];
 
   for (const [field, required] of checks) {
-    const err = validateField(field, body[field], required);
-    if (err) errors.push(err);
+    const error = validateField(field, body[field], required);
+    if (error) errors.push(error);
   }
 
-  // If any validation failed → respond 400
   if (errors.length > 0) {
     return res.status(400).json({
       success: false,
-      message: 'Invalid request body',
-      details: errors, // array of specific messages
+      message: "Invalid request body",
+      details: errors,
     });
   }
 

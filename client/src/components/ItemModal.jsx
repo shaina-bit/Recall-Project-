@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
+const DEFAULT_CATEGORIES = [
+  "Book",
+  "Article",
+  "Music",
+  "Movie",
+  "Podcast",
+  "Video",
+];
+
 const initialForm = {
   title: "",
   category: "Book",
+  customCategory: "",
   creator: "",
   url: "",
   description: "",
@@ -15,20 +25,29 @@ const initialForm = {
 
 function ItemModal({ isOpen, onClose, onSave, editingItem }) {
   const [form, setForm] = useState(initialForm);
+  const [useCustomCategory, setUseCustomCategory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (editingItem) {
+      const isCustom = !DEFAULT_CATEGORIES.includes(editingItem.category);
+
+      setUseCustomCategory(isCustom);
+
       setForm({
         ...initialForm,
         ...editingItem,
+        category: isCustom ? "" : editingItem.category,
+        customCategory: isCustom ? editingItem.category : "",
         rating: editingItem.rating ?? "",
         tags: editingItem.tags?.join(", ") || "",
       });
     } else {
       setForm(initialForm);
+      setUseCustomCategory(false);
     }
+
     setError("");
   }, [editingItem, isOpen]);
 
@@ -36,6 +55,19 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleCategoryChange = (e) => {
+    const selectedCategory = e.target.value;
+    const custom = selectedCategory === "Custom";
+
+    setUseCustomCategory(custom);
+
+    setForm({
+      ...form,
+      category: custom ? "" : selectedCategory,
+      customCategory: "",
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -47,9 +79,25 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
       return;
     }
 
+    const finalCategory = useCustomCategory
+      ? form.customCategory.trim()
+      : form.category;
+
+    if (!finalCategory) {
+      setError("Please enter a category.");
+      return;
+    }
+
+    if (finalCategory.length > 50) {
+      setError("Category cannot exceed 50 characters.");
+      return;
+    }
+
     const payload = {
       ...form,
       title: form.title.trim(),
+      category: finalCategory,
+      creator: form.creator.trim(),
       rating: form.rating === "" ? undefined : Number(form.rating),
       tags: form.tags
         .split(",")
@@ -57,6 +105,7 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
         .filter(Boolean),
     };
 
+    delete payload.customCategory;
     delete payload._id;
     delete payload.createdAt;
     delete payload.updatedAt;
@@ -67,7 +116,11 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
       await onSave(payload);
       onClose();
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to save item.");
+      setError(
+        err.response?.data?.details?.join(", ") ||
+          err.response?.data?.message ||
+          "Unable to save item.",
+      );
     } finally {
       setSaving(false);
     }
@@ -83,7 +136,13 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
               {editingItem ? "Edit your memory" : "Save something meaningful"}
             </h2>
           </div>
-          <button className="icon-button" onClick={onClose}>
+
+          <button
+            type="button"
+            className="icon-button"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
             <X />
           </button>
         </div>
@@ -105,27 +164,43 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
             <label>
               Category *
               <select
-                name="category"
-                value={form.category}
-                onChange={handleChange}
+                value={useCustomCategory ? "Custom" : form.category}
+                onChange={handleCategoryChange}
               >
-                {["Book", "Article", "Music", "Movie", "Podcast", "Video"].map(
-                  (c) => (
-                    <option key={c}>{c}</option>
-                  ),
-                )}
+                {DEFAULT_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+                <option value="Custom">+ Create your own</option>
               </select>
             </label>
 
             <label>
               Status
               <select name="status" value={form.status} onChange={handleChange}>
-                {["Want to", "In Progress", "Completed"].map((s) => (
-                  <option key={s}>{s}</option>
+                {["Want to", "In Progress", "Completed"].map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
                 ))}
               </select>
             </label>
           </div>
+
+          {useCustomCategory && (
+            <label>
+              Your category *
+              <input
+                name="customCategory"
+                value={form.customCategory}
+                onChange={handleChange}
+                maxLength={50}
+                placeholder="e.g. Research Papers, Recipes, Travel..."
+                required
+              />
+            </label>
+          )}
 
           <label>
             Author / Creator
@@ -133,7 +208,7 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
               name="creator"
               value={form.creator}
               onChange={handleChange}
-              placeholder="Who created it?"
+              placeholder="Who created it? (Optional)"
             />
           </label>
 
@@ -204,6 +279,7 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
             >
               Cancel
             </button>
+
             <button type="submit" className="primary-button" disabled={saving}>
               {saving
                 ? "Saving..."
