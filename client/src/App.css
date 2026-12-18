@@ -684,3 +684,22 @@
     max-height: 90vh;
   }
 }
+
+.sort-label {
+  margin-left: 8px;
+}
+
+@media (max-width: 768px) {
+  .filter-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .sort-label {
+    margin-left: 0;
+  }
+
+  .filter-bar select {
+    max-width: 100%;
+  }
+}

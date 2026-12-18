@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { FolderOpen, SlidersHorizontal } from "lucide-react";
+import { FolderOpen, SlidersHorizontal, ArrowDownUp } from "lucide-react";
 import ItemCard from "../components/ItemCard";
 
 function Library({
@@ -12,22 +12,43 @@ function Library({
 }) {
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
+  const [sortBy, setSortBy] = useState("recent");
 
+  // Automatically collect categories from saved items.
   const categories = useMemo(() => {
     return [
       ...new Set(items.map((item) => item.category).filter(Boolean)),
     ].sort((a, b) => a.localeCompare(b));
   }, [items]);
 
+  // Filter and sort items.
   const visibleItems = useMemo(() => {
-    return items.filter((item) => {
+    const filtered = items.filter((item) => {
       const categoryMatch = category === "All" || item.category === category;
 
       const statusMatch = status === "All" || item.status === status;
 
       return categoryMatch && statusMatch;
     });
-  }, [items, category, status]);
+
+    return [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case "oldest":
+          return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+
+        case "rating":
+          // Unrated items appear at the bottom.
+          if (a.rating == null && b.rating == null) return 0;
+          if (a.rating == null) return 1;
+          if (b.rating == null) return -1;
+          return b.rating - a.rating;
+
+        case "recent":
+        default:
+          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      }
+    });
+  }, [items, category, status, sortBy]);
 
   const resetFilters = () => {
     setCategory("All");
@@ -51,6 +72,7 @@ function Library({
         </div>
       </div>
 
+      {/* Filters and sorting */}
       <div className="filter-bar">
         <div className="filter-label">
           <SlidersHorizontal size={16} />
@@ -85,6 +107,21 @@ function Library({
           ))}
         </select>
 
+        <div className="filter-label sort-label">
+          <ArrowDownUp size={16} />
+          <span>Sort by</span>
+        </div>
+
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort items"
+        >
+          <option value="recent">Recently added</option>
+          <option value="oldest">Oldest first</option>
+          <option value="rating">Highest rated</option>
+        </select>
+
         {(category !== "All" || status !== "All") && (
           <button
             type="button"
@@ -96,6 +133,7 @@ function Library({
         )}
       </div>
 
+      {/* Item collection */}
       {visibleItems.length > 0 ? (
         <div className="items-grid">
           {visibleItems.map((item) => (
