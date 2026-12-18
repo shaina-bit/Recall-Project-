@@ -1,18 +1,10 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-
-const DEFAULT_CATEGORIES = [
-  "Book",
-  "Article",
-  "Music",
-  "Movie",
-  "Podcast",
-  "Video",
-];
+import { getCategories } from "../services/api";
 
 const initialForm = {
   title: "",
-  category: "Book",
+  category: "",
   customCategory: "",
   creator: "",
   url: "",
@@ -25,21 +17,42 @@ const initialForm = {
 
 function ItemModal({ isOpen, onClose, onSave, editingItem }) {
   const [form, setForm] = useState(initialForm);
+  const [categories, setCategories] = useState([]);
   const [useCustomCategory, setUseCustomCategory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  // Fetch managed categories whenever the modal opens.
   useEffect(() => {
-    if (editingItem) {
-      const isCustom = !DEFAULT_CATEGORIES.includes(editingItem.category);
+    if (!isOpen) return;
 
-      setUseCustomCategory(isCustom);
+    const fetchCategories = async () => {
+      try {
+        const response = await getCategories();
+        const categoryData = response.data.data;
+
+        setCategories(Array.isArray(categoryData) ? categoryData : []);
+      } catch (err) {
+        console.error("Failed to fetch categories:", err);
+        setError("Unable to load categories. Please try again.");
+      }
+    };
+
+    fetchCategories();
+  }, [isOpen]);
+
+  // Populate the form when adding or editing an item.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (editingItem) {
+      setUseCustomCategory(false);
 
       setForm({
         ...initialForm,
         ...editingItem,
-        category: isCustom ? "" : editingItem.category,
-        customCategory: isCustom ? editingItem.category : "",
+        category: editingItem.category || "",
+        customCategory: "",
         rating: editingItem.rating ?? "",
         tags: editingItem.tags?.join(", ") || "",
       });
@@ -84,7 +97,7 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
       : form.category;
 
     if (!finalCategory) {
-      setError("Please enter a category.");
+      setError("Please select or enter a category.");
       return;
     }
 
@@ -126,6 +139,14 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
     }
   };
 
+  // Ensure the currently edited item's category remains selectable.
+  const availableCategories = [
+    ...categories,
+    ...(form.category && !categories.some((c) => c.name === form.category)
+      ? [{ _id: form.category, name: form.category }]
+      : []),
+  ];
+
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
       <div className="item-modal" onMouseDown={(e) => e.stopPropagation()}>
@@ -166,12 +187,18 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
               <select
                 value={useCustomCategory ? "Custom" : form.category}
                 onChange={handleCategoryChange}
+                required={!useCustomCategory}
               >
-                {DEFAULT_CATEGORIES.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
+                <option value="" disabled>
+                  Select a category
+                </option>
+
+                {availableCategories.map((category) => (
+                  <option key={category._id} value={category.name}>
+                    {category.name}
                   </option>
                 ))}
+
                 <option value="Custom">+ Create your own</option>
               </select>
             </label>
