@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const Item = require("../models/Item");
 
-// Fields allowed to be set by the client via create / update
 const ITEM_ALLOWED_FIELDS = [
   "title",
   "category",
@@ -14,23 +13,24 @@ const ITEM_ALLOWED_FIELDS = [
   "tags",
 ];
 
-// Strips any fields outside the allowlist (e.g., isFavorite) from req.body
 const sanitizeItem = (body) => {
   const payload = {};
+
   for (const field of ITEM_ALLOWED_FIELDS) {
     if (Object.prototype.hasOwnProperty.call(body, field)) {
       payload[field] = body[field];
     }
   }
+
   return payload;
 };
 
-// GET all items with search and filters
+// GET all items belonging to the authenticated user
 exports.getItems = async (req, res, next) => {
   try {
     const { search, category, status, favorite } = req.query;
 
-    const filter = {};
+    const filter = { userId: req.user.id };
 
     if (category) filter.category = category;
     if (status) filter.status = status;
@@ -44,7 +44,6 @@ exports.getItems = async (req, res, next) => {
       ];
     }
 
-    // Pagination
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.min(
       Math.max(parseInt(req.query.limit, 10) || 20, 1),
@@ -57,15 +56,13 @@ exports.getItems = async (req, res, next) => {
       Item.countDocuments(filter),
     ]);
 
-    const totalPages = Math.ceil(total / limit);
-
     res.status(200).json({
       success: true,
       count: items.length,
       total,
       page,
       limit,
-      totalPages,
+      totalPages: Math.ceil(total / limit),
       data: items,
     });
   } catch (error) {
@@ -73,14 +70,17 @@ exports.getItems = async (req, res, next) => {
   }
 };
 
-// GET a single item
+// GET a single item belonging to the authenticated user
 exports.getItemById = async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid item ID" });
     }
 
-    const item = await Item.findById(req.params.id);
+    const item = await Item.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
+    });
 
     if (!item) {
       return res.status(404).json({ message: "Item not found" });
@@ -92,12 +92,15 @@ exports.getItemById = async (req, res, next) => {
   }
 };
 
-// CREATE an item
+// CREATE an item for the authenticated user
 exports.createItem = async (req, res, next) => {
   try {
     const payload = sanitizeItem(req.body);
 
-    const item = await Item.create(payload);
+    const item = await Item.create({
+      ...payload,
+      userId: req.user.id,
+    });
 
     res.status(201).json({
       success: true,
@@ -109,7 +112,7 @@ exports.createItem = async (req, res, next) => {
   }
 };
 
-// UPDATE an item
+// UPDATE only the authenticated user's item
 exports.updateItem = async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -118,10 +121,17 @@ exports.updateItem = async (req, res, next) => {
 
     const payload = sanitizeItem(req.body);
 
-    const item = await Item.findByIdAndUpdate(req.params.id, payload, {
-      new: true,
-      runValidators: true,
-    });
+    const item = await Item.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        userId: req.user.id,
+      },
+      payload,
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
 
     if (!item) {
       return res.status(404).json({ message: "Item not found" });
@@ -137,14 +147,17 @@ exports.updateItem = async (req, res, next) => {
   }
 };
 
-// DELETE an item
+// DELETE only the authenticated user's item
 exports.deleteItem = async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid item ID" });
     }
 
-    const item = await Item.findByIdAndDelete(req.params.id);
+    const item = await Item.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user.id,
+    });
 
     if (!item) {
       return res.status(404).json({ message: "Item not found" });
@@ -156,20 +169,24 @@ exports.deleteItem = async (req, res, next) => {
   }
 };
 
-// GET dashboard statistics
+// GET user-specific dashboard statistics
 exports.getStats = async (req, res, next) => {
   try {
-    const total = await Item.countDocuments();
-    const completed = await Item.countDocuments({ status: "Completed" });
-    const favorites = await Item.countDocuments({ isFavorite: true });
+    const userId = new mongoose.Types.ObjectId(req.user.id);
 
-    const categories = await Item.aggregate([
-      {
-        $group: {
-          _id: "$category",
-          count: { $sum: 1 },
+    const [total, completed, favorites, categories] = await Promise.all([
+      Item.countDocuments({ userId }),
+      Item.countDocuments({ userId, status: "Completed" }),
+      Item.countDocuments({ userId, isFavorite: true }),
+      Item.aggregate([
+        { $match: { userId } },
+        {
+          $group: {
+            _id: "$category",
+            count: { $sum: 1 },
+          },
         },
-      },
+      ]),
     ]);
 
     res.status(200).json({
@@ -181,23 +198,23 @@ exports.getStats = async (req, res, next) => {
   }
 };
 
-// TOGGLE favorite — atomic update using aggregation pipeline
-
+// TOGGLE favorite only for the authenticated user's item
 exports.toggleFavorite = async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid item ID" });
     }
 
-    const item = await Item.findById(req.params.id);
+    const item = await Item.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
+    });
 
     if (!item) {
       return res.status(404).json({ message: "Item not found" });
     }
 
-    // Toggle favorite status
     item.isFavorite = !item.isFavorite;
-
     await item.save();
 
     res.status(200).json({

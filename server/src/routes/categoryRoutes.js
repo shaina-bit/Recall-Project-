@@ -8,6 +8,11 @@ const {
   deleteCategory,
 } = require("../controllers/categoryController");
 
+const authMiddleware = require("../middleware/authMiddleware");
+
+// Protect every category route.
+router.use(authMiddleware);
+
 router.get("/", getCategories);
 router.post("/", createCategory);
 router.put("/:id", updateCategory);

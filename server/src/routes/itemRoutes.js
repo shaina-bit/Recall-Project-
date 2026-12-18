@@ -12,6 +12,10 @@ const {
 } = require("../controllers/itemController");
 
 const validateItem = require("../middleware/validateItem");
+const authMiddleware = require("../middleware/authMiddleware");
+
+// Protect every item route.
+router.use(authMiddleware);
 
 // GET routes
 router.get("/stats", getStats);

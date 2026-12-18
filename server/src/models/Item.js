@@ -2,6 +2,13 @@ const mongoose = require("mongoose");
 
 const itemSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: "User",
+      index: true,
+    },
+
     title: {
       type: String,
       required: [true, "Title is required"],
@@ -55,7 +62,7 @@ const itemSchema = new mongoose.Schema(
 
     tags: {
       type: [String],
-      default: [], // ⑤ tags default to empty array
+      default: [],
       validate: [
         {
           validator: (arr) => arr.length <= 50,
@@ -78,9 +85,10 @@ const itemSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// ① Add individual indexes for frequently‑queried fields
-itemSchema.index({ category: 1 });
-itemSchema.index({ status: 1 });
-itemSchema.index({ isFavorite: 1 });
+// Compound indexes for user-specific queries.
+itemSchema.index({ userId: 1, category: 1 });
+itemSchema.index({ userId: 1, status: 1 });
+itemSchema.index({ userId: 1, isFavorite: 1 });
+itemSchema.index({ userId: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Item", itemSchema);
