@@ -10,6 +10,7 @@ import Library from "./pages/Library.jsx";
 import ManageCategories from "./pages/ManageCategories.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
+import Landing from "./pages/Landing.jsx";
 
 import { useAuth } from "./context/AuthContext";
 
@@ -25,7 +26,8 @@ import {
 function App() {
   const { user, authLoading, isAuthenticated, logout } = useAuth();
 
-  const [authPage, setAuthPage] = useState("login");
+  // Public landing page is the default for logged-out users.
+  const [authPage, setAuthPage] = useState("landing");
 
   const [activePage, setActivePage] = useState("Dashboard");
   const [items, setItems] = useState([]);
@@ -42,7 +44,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch authenticated user's items
+  // Fetch authenticated user's items.
   const fetchItems = useCallback(async () => {
     if (!isAuthenticated) return;
 
@@ -72,7 +74,7 @@ function App() {
     }
   }, [debouncedSearch, activePage, isAuthenticated]);
 
-  // Fetch authenticated user's statistics
+  // Fetch statistics.
   const fetchStats = useCallback(async () => {
     if (!isAuthenticated) return;
 
@@ -84,6 +86,7 @@ function App() {
     }
   }, [isAuthenticated]);
 
+  // Load items when authentication or filters change.
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -97,7 +100,7 @@ function App() {
     fetchStats();
   }, [fetchStats, isAuthenticated]);
 
-  // Search debounce
+  // Search debounce.
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -106,11 +109,12 @@ function App() {
     return () => clearTimeout(timer);
   }, [search]);
 
+  // Refresh items and statistics.
   const refreshData = async () => {
     await Promise.all([fetchItems(), fetchStats()]);
   };
 
-  // Save item
+  // Save item.
   const handleSave = async (data) => {
     if (editingItem) {
       await updateItem(editingItem._id, data);
@@ -136,7 +140,7 @@ function App() {
     setSelectedItem(null);
   };
 
-  // Delete item
+  // Delete item.
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this item?")) {
       return;
@@ -150,7 +154,7 @@ function App() {
     }
   };
 
-  // Toggle favourite
+  // Toggle favourite.
   const handleFavorite = async (id) => {
     try {
       await toggleFavorite(id);
@@ -177,24 +181,32 @@ function App() {
     setEditingItem(null);
   };
 
-  // Logout
+  // Logout.
   const handleLogout = async () => {
     try {
       await logout();
+
+      requestId.current++;
+
       setItems([]);
       setStats({});
       setSelectedItem(null);
+      setEditingItem(null);
       setIsModalOpen(false);
       setError("");
       setActivePage("Dashboard");
       setSearch("");
       setDebouncedSearch("");
+      setLoading(true);
+
+      // Return to the public landing page.
+      setAuthPage("landing");
     } catch (err) {
       alert("Unable to log out. Please try again.");
     }
   };
 
-  // Initial authentication check
+  // Initial authentication check.
   if (authLoading) {
     return (
       <div className="auth-loading">
@@ -204,16 +216,29 @@ function App() {
     );
   }
 
-  // Login and Signup screens
+  // Public pages for logged-out users.
   if (!isAuthenticated) {
-    return authPage === "login" ? (
-      <Login onSwitch={() => setAuthPage("signup")} onSuccess={() => {}} />
-    ) : (
+    if (authPage === "landing") {
+      return (
+        <Landing
+          onSignup={() => setAuthPage("signup")}
+          onLogin={() => setAuthPage("login")}
+        />
+      );
+    }
+
+    if (authPage === "login") {
+      return (
+        <Login onSwitch={() => setAuthPage("signup")} onSuccess={() => {}} />
+      );
+    }
+
+    return (
       <Signup onSwitch={() => setAuthPage("login")} onSuccess={() => {}} />
     );
   }
 
-  // Main application
+  // Private Recall application.
   return (
     <div className="app-layout">
       <Sidebar activePage={activePage} setActivePage={setActivePage} />
@@ -221,6 +246,7 @@ function App() {
       <main className="main-content">
         <div className="account-bar">
           <span>Welcome, {user?.name || "there"}</span>
+
           <button onClick={handleLogout} className="logout-button">
             Log out
           </button>
