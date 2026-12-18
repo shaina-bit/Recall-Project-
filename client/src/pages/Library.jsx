@@ -1,6 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { FolderOpen, SlidersHorizontal, ArrowDownUp } from "lucide-react";
 import ItemCard from "../components/ItemCard";
+import { getCategories } from "../services/api";
 
 function Library({
   items,
@@ -13,13 +14,30 @@ function Library({
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
   const [sortBy, setSortBy] = useState("recent");
+  const [categories, setCategories] = useState([]);
 
-  // Automatically collect categories from saved items.
-  const categories = useMemo(() => {
-    return [
-      ...new Set(items.map((item) => item.category).filter(Boolean)),
-    ].sort((a, b) => a.localeCompare(b));
-  }, [items]);
+  // Fetch all categories, including renamed and empty categories.
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await getCategories();
+
+        const categoryData = response.data.data;
+
+        setCategories(
+          Array.isArray(categoryData)
+            ? categoryData
+            : Array.isArray(categoryData.categories)
+              ? categoryData.categories
+              : [],
+        );
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   // Filter and sort items.
   const visibleItems = useMemo(() => {
@@ -37,7 +55,6 @@ function Library({
           return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
 
         case "rating":
-          // Unrated items appear at the bottom.
           if (a.rating == null && b.rating == null) return 0;
           if (a.rating == null) return 1;
           if (b.rating == null) return -1;
@@ -72,7 +89,6 @@ function Library({
         </div>
       </div>
 
-      {/* Filters and sorting */}
       <div className="filter-bar">
         <div className="filter-label">
           <SlidersHorizontal size={16} />
@@ -87,8 +103,8 @@ function Library({
           <option value="All">All categories</option>
 
           {categories.map((c) => (
-            <option key={c} value={c}>
-              {c}
+            <option key={c._id} value={c.name}>
+              {c.name}
             </option>
           ))}
         </select>
@@ -133,7 +149,6 @@ function Library({
         )}
       </div>
 
-      {/* Item collection */}
       {visibleItems.length > 0 ? (
         <div className="items-grid">
           {visibleItems.map((item) => (
