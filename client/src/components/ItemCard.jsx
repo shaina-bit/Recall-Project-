@@ -1,4 +1,4 @@
-import { Heart, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { Heart, Pencil, Trash2, ExternalLink, Star } from "lucide-react";
 
 function ItemCard({ item, onEdit, onDelete, onFavorite, onView }) {
   const categoryIcons = {
@@ -57,6 +57,26 @@ function ItemCard({ item, onEdit, onDelete, onFavorite, onView }) {
         {item.description || "A little something worth remembering."}
       </p>
 
+      {/* Rating */}
+      {item.rating != null && (
+        <div
+          className="item-rating"
+          aria-label={`Rated ${item.rating} out of 5`}
+        >
+          <div className="rating-stars">
+            {[1, 2, 3, 4, 5].map((number) => (
+              <Star
+                key={number}
+                size={14}
+                fill={number <= item.rating ? "currentColor" : "none"}
+              />
+            ))}
+          </div>
+
+          <span>{item.rating}/5</span>
+        </div>
+      )}
+
       <div className="item-tags">
         {item.tags?.slice(0, 3).map((tag, index) => (
           <span key={index} className="tag">
@@ -67,7 +87,9 @@ function ItemCard({ item, onEdit, onDelete, onFavorite, onView }) {
 
       <div className="item-card-bottom">
         <span
-          className={`status status-${item.status.toLowerCase().replaceAll(" ", "-")}`}
+          className={`status status-${item.status
+            .toLowerCase()
+            .replaceAll(" ", "-")}`}
         >
           {item.status}
         </span>

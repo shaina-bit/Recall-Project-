@@ -703,3 +703,25 @@
     max-width: 100%;
   }
 }
+
+/* Item card rating */
+
+.item-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  color: #b58b48;
+}
+
+.rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.item-rating span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #777;
+}
