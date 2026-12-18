@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import Sidebar from "./components/Sidebar.jsx";
 import Header from "./components/Header.jsx";
 import ItemModal from "./components/ItemModal.jsx";
+import ItemDetailsModal from "./components/ItemDetailsModal.jsx";
 
 import Dashboard from "./pages/Dashboard.jsx";
 import Library from "./pages/Library.jsx";
@@ -23,8 +24,11 @@ function App() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const requestId = useRef(0);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -40,7 +44,6 @@ function App() {
 
       const response = await getItems(params);
 
-      // Ignore outdated responses
       if (currentRequest !== requestId.current) return;
 
       setItems(response.data.data);
@@ -100,8 +103,17 @@ function App() {
   };
 
   const handleEdit = (item) => {
+    setSelectedItem(null);
     setEditingItem(item);
     setIsModalOpen(true);
+  };
+
+  const handleView = (item) => {
+    setSelectedItem(item);
+  };
+
+  const closeDetails = () => {
+    setSelectedItem(null);
   };
 
   const handleDelete = async (id) => {
@@ -121,12 +133,20 @@ function App() {
     try {
       await toggleFavorite(id);
       await refreshData();
+
+      // Keep the details view's favourite state in sync.
+      setSelectedItem((current) =>
+        current?._id === id
+          ? { ...current, isFavorite: !current.isFavorite }
+          : current,
+      );
     } catch (err) {
       alert("Unable to update favourite.");
     }
   };
 
   const openAddModal = () => {
+    setSelectedItem(null);
     setEditingItem(null);
     setIsModalOpen(true);
   };
@@ -159,6 +179,7 @@ function App() {
             onDelete={handleDelete}
             onFavorite={handleFavorite}
             onAddClick={openAddModal}
+            onView={handleView}
           />
         ) : (
           <Library
@@ -166,6 +187,7 @@ function App() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onFavorite={handleFavorite}
+            onView={handleView}
             isFavorites={activePage === "Favourites"}
           />
         )}
@@ -176,6 +198,14 @@ function App() {
         onClose={closeModal}
         onSave={handleSave}
         editingItem={editingItem}
+      />
+
+      <ItemDetailsModal
+        item={selectedItem}
+        onClose={closeDetails}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onFavorite={handleFavorite}
       />
     </div>
   );

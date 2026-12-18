@@ -1,6 +1,6 @@
 import { Heart, Pencil, Trash2, ExternalLink } from "lucide-react";
 
-function ItemCard({ item, onEdit, onDelete, onFavorite }) {
+function ItemCard({ item, onEdit, onDelete, onFavorite, onView }) {
   const categoryIcons = {
     Book: "📚",
     Article: "📰",
@@ -10,16 +10,37 @@ function ItemCard({ item, onEdit, onDelete, onFavorite }) {
     Video: "▶️",
   };
 
+  const handleKeyDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onView?.(item);
+    }
+  };
+
+  const stopCardClick = (callback) => (e) => {
+    e.stopPropagation();
+    callback?.();
+  };
+
   return (
-    <article className="item-card">
+    <article
+      className="item-card"
+      onClick={() => onView?.(item)}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      aria-label={`View details for ${item.title}`}
+    >
       <div className="item-card-top">
         <span className="category-icon">
           {categoryIcons[item.category] || "📌"}
         </span>
 
         <button
+          type="button"
           className={`icon-button ${item.isFavorite ? "favorited" : ""}`}
-          onClick={() => onFavorite(item._id)}
+          onClick={stopCardClick(() => onFavorite(item._id))}
           aria-label="Toggle favorite"
         >
           <Heart size={18} fill={item.isFavorite ? "currentColor" : "none"} />
@@ -59,22 +80,25 @@ function ItemCard({ item, onEdit, onDelete, onFavorite }) {
               rel="noreferrer"
               className="icon-button"
               aria-label="Open link"
+              onClick={(e) => e.stopPropagation()}
             >
               <ExternalLink size={16} />
             </a>
           )}
 
           <button
+            type="button"
             className="icon-button"
-            onClick={() => onEdit(item)}
+            onClick={stopCardClick(() => onEdit(item))}
             aria-label="Edit item"
           >
             <Pencil size={16} />
           </button>
 
           <button
+            type="button"
             className="icon-button delete-button"
-            onClick={() => onDelete(item._id)}
+            onClick={stopCardClick(() => onDelete(item._id))}
             aria-label="Delete item"
           >
             <Trash2 size={16} />

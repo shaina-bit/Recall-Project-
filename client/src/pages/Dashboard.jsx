@@ -1,6 +1,14 @@
 import ItemCard from "../components/ItemCard";
 
-function Dashboard({ items, stats, onEdit, onDelete, onFavorite, onAddClick }) {
+function Dashboard({
+  items,
+  stats,
+  onEdit,
+  onDelete,
+  onFavorite,
+  onAddClick,
+  onView,
+}) {
   const recentItems = items.slice(0, 4);
 
   return (
@@ -11,6 +19,7 @@ function Dashboard({ items, stats, onEdit, onDelete, onFavorite, onAddClick }) {
           <h2>Your memories, all in one place.</h2>
           <p>Keep close the things that make you think, feel and wonder.</p>
         </div>
+
         <button className="primary-button" onClick={onAddClick}>
           + Save something
         </button>
@@ -52,6 +61,7 @@ function Dashboard({ items, stats, onEdit, onDelete, onFavorite, onAddClick }) {
               onEdit={onEdit}
               onDelete={onDelete}
               onFavorite={onFavorite}
+              onView={onView}
             />
           ))}
         </div>

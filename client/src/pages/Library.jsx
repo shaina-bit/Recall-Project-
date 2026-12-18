@@ -2,18 +2,23 @@ import { useState, useMemo } from "react";
 import { FolderOpen, SlidersHorizontal } from "lucide-react";
 import ItemCard from "../components/ItemCard";
 
-function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
+function Library({
+  items,
+  onEdit,
+  onDelete,
+  onFavorite,
+  onView,
+  isFavorites = false,
+}) {
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
 
-  // Automatically collect categories from saved items.
   const categories = useMemo(() => {
     return [
       ...new Set(items.map((item) => item.category).filter(Boolean)),
     ].sort((a, b) => a.localeCompare(b));
   }, [items]);
 
-  // Apply category and status filters.
   const visibleItems = useMemo(() => {
     return items.filter((item) => {
       const categoryMatch = category === "All" || item.category === category;
@@ -46,7 +51,6 @@ function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
         </div>
       </div>
 
-      {/* Filters */}
       <div className="filter-bar">
         <div className="filter-label">
           <SlidersHorizontal size={16} />
@@ -92,7 +96,6 @@ function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
         )}
       </div>
 
-      {/* Item collection */}
       {visibleItems.length > 0 ? (
         <div className="items-grid">
           {visibleItems.map((item) => (
@@ -102,6 +105,7 @@ function Library({ items, onEdit, onDelete, onFavorite, isFavorites = false }) {
               onEdit={onEdit}
               onDelete={onDelete}
               onFavorite={onFavorite}
+              onView={onView}
             />
           ))}
         </div>
