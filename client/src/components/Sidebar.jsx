@@ -1,10 +1,11 @@
-import { BookOpen, LayoutDashboard, Library, Heart } from "lucide-react";
+import { BookOpen, LayoutDashboard, Library, Heart, Tags } from "lucide-react";
 
 function Sidebar({ activePage, setActivePage }) {
   const navigation = [
     { name: "Dashboard", icon: LayoutDashboard },
     { name: "My Library", icon: Library },
     { name: "Favourites", icon: Heart },
+    { name: "Manage Categories", icon: Tags },
   ];
 
   return (

@@ -7,6 +7,7 @@ import ItemDetailsModal from "./components/ItemDetailsModal.jsx";
 
 import Dashboard from "./pages/Dashboard.jsx";
 import Library from "./pages/Library.jsx";
+import ManageCategories from "./pages/ManageCategories.jsx";
 
 import {
   getItems,
@@ -161,15 +162,19 @@ function App() {
       <Sidebar activePage={activePage} setActivePage={setActivePage} />
 
       <main className="main-content">
-        <Header
-          onAddClick={openAddModal}
-          search={search}
-          setSearch={setSearch}
-        />
+        {activePage !== "Manage Categories" && (
+          <Header
+            onAddClick={openAddModal}
+            search={search}
+            setSearch={setSearch}
+          />
+        )}
 
         {error && <p className="page-error">{error}</p>}
 
-        {loading ? (
+        {activePage === "Manage Categories" ? (
+          <ManageCategories onCategoriesChanged={refreshData} />
+        ) : loading ? (
           <div className="empty-state">Loading your collection...</div>
         ) : activePage === "Dashboard" ? (
           <Dashboard
