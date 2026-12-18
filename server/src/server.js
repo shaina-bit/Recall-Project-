@@ -7,6 +7,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const itemRoutes = require("./routes/itemRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
 const errorHandler = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -33,6 +34,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/items", itemRoutes);
+app.use("/api/categories", categoryRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
