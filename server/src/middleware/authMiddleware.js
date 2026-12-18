@@ -1,21 +1,29 @@
-// src/middleware/authMiddleware.js
-// ---------------------------------------------------------------
-// Simple API‑token authentication.
-// The token is stored in the environment variable API_TOKEN.
-// ---------------------------------------------------------------
+const jwt = require("jsonwebtoken");
 
-module.exports = (req, res, next) => {
-  // 1️⃣ Read the token from the request header
-  const token = req.header("x-api-token");
+const authMiddleware = (req, res, next) => {
+  try {
+    const token = req.cookies?.token;
 
-  // 2️⃣ If the header is missing or the token does not match the env value → 401
-  if (!token || token !== process.env.API_TOKEN) {
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Please log in to access this resource.",
+      });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = {
+      id: decoded.id,
+    };
+
+    next();
+  } catch (error) {
     return res.status(401).json({
       success: false,
-      message: "Unauthorized – missing or invalid API token",
+      message: "Invalid or expired session. Please log in again.",
     });
   }
-
-  // 3️⃣ Token is valid → continue to the next middleware / controller
-  next();
 };
+
+module.exports = authMiddleware;
