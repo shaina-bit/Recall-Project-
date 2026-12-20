@@ -7,9 +7,16 @@ import {
   ArrowDown,
   Sparkles,
   ArrowUpRight,
+  LayoutDashboard,
+  Library,
+  Tags,
 } from "lucide-react";
 
+import useScrollReveal from "../hooks/useScrollReveal";
+
 function Landing({ onSignup, onLogin }) {
+  useScrollReveal();
+
   return (
     <main className="landing-page">
       <nav className="landing-nav">
@@ -127,8 +134,9 @@ function Landing({ onSignup, onLogin }) {
         </div>
       </section>
 
-      <section className="landing-about" id="how-it-works">
-        <div className="landing-about-heading">
+      {/* ABOUT SECTION */}
+      <section className="landing-about reveal" id="how-it-works">
+        <div className="landing-about-heading reveal">
           <span className="landing-eyebrow">SO, WHAT IS RECALL?</span>
           <h2>
             A home for all the things
@@ -141,7 +149,7 @@ function Landing({ onSignup, onLogin }) {
         </div>
 
         <div className="landing-feature-grid">
-          <article className="landing-feature feature-peach">
+          <article className="landing-feature feature-peach reveal reveal-delay-1">
             <span className="feature-number">01 / SAVE</span>
             <BookOpen size={32} />
             <h3>Keep the good stuff.</h3>
@@ -152,7 +160,7 @@ function Landing({ onSignup, onLogin }) {
             <span className="feature-decoration">♡</span>
           </article>
 
-          <article className="landing-feature feature-lavender">
+          <article className="landing-feature feature-lavender reveal reveal-delay-2">
             <span className="feature-number">02 / ORGANIZE</span>
             <Sparkles size={32} />
             <h3>Your kind of organized.</h3>
@@ -162,7 +170,7 @@ function Landing({ onSignup, onLogin }) {
             <span className="feature-decoration">✳</span>
           </article>
 
-          <article className="landing-feature feature-green">
+          <article className="landing-feature feature-green reveal reveal-delay-3">
             <span className="feature-number">03 / REMEMBER</span>
             <Heart size={32} />
             <h3>Make it yours.</h3>
@@ -175,7 +183,8 @@ function Landing({ onSignup, onLogin }) {
         </div>
       </section>
 
-      <section className="landing-final-cta">
+      {/* FINAL CTA */}
+      <section className="landing-final-cta reveal">
         <span className="landing-eyebrow">YOUR LITTLE CORNER IS WAITING</span>
         <h2>Ready to make room for what matters?</h2>
         <p>Start collecting the little things that make you, you.</p>
@@ -183,6 +192,133 @@ function Landing({ onSignup, onLogin }) {
           Create your Recall <ArrowUpRight size={18} />
         </button>
         <span className="final-doodle">✳ ♡ ✦</span>
+      </section>
+
+      {/* PRODUCT PREVIEW */}
+      <section className="landing-product-preview reveal">
+        <div className="preview-heading reveal">
+          <span className="landing-eyebrow">
+            <Sparkles size={15} /> A PEEK INSIDE YOUR WORLD
+          </span>
+
+          <h2>
+            Meet your new favourite
+            <span> little corner.</span>
+          </h2>
+
+          <p>Everything you love, collected in one happy little place.</p>
+        </div>
+
+        <div className="preview-window reveal reveal-delay-1">
+          <div className="preview-window-top">
+            <div className="preview-window-brand">
+              <BookOpen size={20} />
+              <strong>recall.</strong>
+            </div>
+
+            <div className="preview-window-dots">
+              <span />
+              <span />
+              <span />
+            </div>
+
+            <span className="preview-window-label">YOUR PERSONAL SPACE ♡</span>
+          </div>
+
+          <div className="preview-app">
+            <aside className="preview-sidebar">
+              <span className="preview-sidebar-title">YOUR SPACE</span>
+
+              <div className="preview-nav active">
+                <LayoutDashboard size={15} /> Dashboard
+              </div>
+              <div className="preview-nav">
+                <Library size={15} /> My Library
+              </div>
+              <div className="preview-nav">
+                <Heart size={15} /> Favourites
+              </div>
+              <div className="preview-nav">
+                <Tags size={15} /> Categories
+              </div>
+
+              <div className="preview-sidebar-note">
+                A little place for everything worth remembering. ♡
+              </div>
+            </aside>
+
+            <div className="preview-main">
+              <div className="preview-main-header">
+                <div>
+                  <span>YOUR PERSONAL ARCHIVE</span>
+                  <h3>Make room for what matters.</h3>
+                </div>
+                <button type="button" className="preview-add">
+                  + Add new
+                </button>
+              </div>
+
+              <div className="preview-welcome">
+                <div>
+                  <span>A LITTLE CORNER OF YOUR WORLD ✳</span>
+                  <h3>Your mind is full of wonderful things.</h3>
+                  <p>Give your favourite discoveries a home.</p>
+                </div>
+                <span className="preview-welcome-doodle">✳ ♡ ✦</span>
+              </div>
+
+              <div className="preview-stats">
+                <div className="preview-stat peach">
+                  <span>Everything saved</span>
+                  <strong>24</strong>
+                  <small>Your growing collection</small>
+                </div>
+                <div className="preview-stat lavender">
+                  <span>Completed</span>
+                  <strong>12</strong>
+                  <small>Things you've explored</small>
+                </div>
+                <div className="preview-stat green">
+                  <span>Favourites</span>
+                  <strong>8</strong>
+                  <small>Close to your heart ♡</small>
+                </div>
+              </div>
+
+              <div className="preview-collection-heading">
+                <h3>Recently remembered</h3>
+                <span>VIEW ALL ↗</span>
+              </div>
+
+              <div className="preview-memory-grid">
+                <div className="preview-memory memory-peach">
+                  <span className="preview-memory-icon">📚</span>
+                  <small>BOOK</small>
+                  <strong>The Creative Act</strong>
+                  <span>Want to read</span>
+                </div>
+
+                <div className="preview-memory memory-lavender">
+                  <span className="preview-memory-icon">🎵</span>
+                  <small>MUSIC</small>
+                  <strong>Favourite melodies</strong>
+                  <span>Completed</span>
+                </div>
+
+                <div className="preview-memory memory-green">
+                  <span className="preview-memory-icon">💡</span>
+                  <small>IDEA</small>
+                  <strong>That 2 AM thought</strong>
+                  <span>In progress</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <span className="preview-handwritten">
+          looks like home, doesn't it? ♡
+        </span>
       </section>
 
       <footer className="landing-footer">
