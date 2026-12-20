@@ -3362,3 +3362,112 @@ body {
     transition: none;
   }
 }
+
+/* =====================================
+   RECALL DASHBOARD — FINAL POLISH
+===================================== */
+
+/* Welcome banner */
+.whimsical-welcome {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.whimsical-welcome:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--recall-ink);
+}
+
+/* Stat cards */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+
+.stat-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--recall-ink);
+}
+
+.stat-card-heading svg {
+  transition: transform 0.25s ease;
+}
+
+.stat-card:hover .stat-card-heading svg {
+  transform: rotate(-12deg) scale(1.12);
+}
+
+/* Recent section count */
+.recent-count {
+  padding: 9px 13px;
+  border: 2px solid var(--recall-ink);
+  background: var(--recall-yellow);
+  box-shadow: 3px 3px 0 var(--recall-ink);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* Memory card entrance */
+.items-grid > .reveal {
+  min-width: 0;
+}
+
+/* Empty state */
+.whimsical-empty {
+  transition: transform 0.25s ease;
+}
+
+.empty-illustration span {
+  animation: dashboard-doodle-float 3s ease-in-out infinite;
+}
+
+.empty-illustration span:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.empty-illustration span:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes dashboard-doodle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(8deg);
+  }
+}
+
+/* Dashboard buttons */
+.scrapbook-dashboard .primary-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--recall-ink);
+}
+
+/* Mobile refinements */
+@media (max-width: 700px) {
+  .recent-count {
+    margin-top: 12px;
+  }
+
+  .section-heading {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .whimsical-welcome:hover,
+  .stat-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-illustration span {
+    animation: none;
+  }
+}
