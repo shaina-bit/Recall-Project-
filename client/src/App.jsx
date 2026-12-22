@@ -11,7 +11,7 @@ import ManageCategories from "./pages/ManageCategories.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 import Landing from "./pages/Landing.jsx";
-
+import DeleteConfirmModal from "./components/DeleteConfirmModal.jsx";
 import { useAuth } from "./context/AuthContext";
 
 import {
@@ -34,6 +34,9 @@ function App() {
   const [stats, setStats] = useState({});
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const requestId = useRef(0);
 
@@ -126,32 +129,57 @@ function App() {
     setEditingItem(null);
   };
 
+  const handleDelete = (id) => {
+    const item = items.find((item) => item._id === id);
+
+    if (!item) return;
+
+    setDeleteError("");
+    setItemToDelete(item);
+  };
+
+  const confirmDelete = async () => {
+    if (!itemToDelete || isDeleting) return;
+
+    try {
+      setIsDeleting(true);
+      setDeleteError("");
+
+      await deleteItem(itemToDelete._id);
+
+      setSelectedItem((current) =>
+        current?._id === itemToDelete._id ? null : current,
+      );
+
+      setItemToDelete(null);
+      await refreshData();
+    } catch (err) {
+      setDeleteError(
+        err.response?.data?.message ||
+          "Unable to delete this memory. Please try again.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const cancelDelete = () => {
+    if (isDeleting) return;
+
+    setItemToDelete(null);
+    setDeleteError("");
+  };
   const handleEdit = (item) => {
     setSelectedItem(null);
     setEditingItem(item);
     setIsModalOpen(true);
   };
-
   const handleView = (item) => {
     setSelectedItem(item);
   };
 
   const closeDetails = () => {
     setSelectedItem(null);
-  };
-
-  // Delete item.
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this item?")) {
-      return;
-    }
-
-    try {
-      await deleteItem(id);
-      await refreshData();
-    } catch (err) {
-      alert("Unable to delete item. Please try again.");
-    }
   };
 
   // Toggle favourite.
@@ -192,6 +220,8 @@ function App() {
       setStats({});
       setSelectedItem(null);
       setEditingItem(null);
+      setItemToDelete(null);
+      setDeleteError("");
       setIsModalOpen(false);
       setError("");
       setActivePage("Dashboard");
@@ -301,6 +331,14 @@ function App() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onFavorite={handleFavorite}
+      />
+
+      <DeleteConfirmModal
+        item={itemToDelete}
+        isDeleting={isDeleting}
+        error={deleteError}
+        onCancel={cancelDelete}
+        onConfirm={confirmDelete}
       />
     </div>
   );
