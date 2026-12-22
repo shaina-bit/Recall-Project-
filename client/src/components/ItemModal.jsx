@@ -2,6 +2,15 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { getCategories } from "../services/api";
 
+const DEFAULT_CATEGORIES = [
+  "Book",
+  "Article",
+  "Music",
+  "Movie",
+  "Podcast",
+  "Video",
+];
+
 const initialForm = {
   title: "",
   category: "",
@@ -139,13 +148,34 @@ function ItemModal({ isOpen, onClose, onSave, editingItem }) {
     }
   };
 
-  // Ensure the currently edited item's category remains selectable.
+  // Always show default categories, then merge user-created categories.
   const availableCategories = [
-    ...categories,
-    ...(form.category && !categories.some((c) => c.name === form.category)
-      ? [{ _id: form.category, name: form.category }]
-      : []),
+    ...DEFAULT_CATEGORIES.map((name) => ({
+      _id: `default-${name}`,
+      name,
+    })),
+
+    ...categories.filter(
+      (category) =>
+        !DEFAULT_CATEGORIES.some(
+          (defaultName) =>
+            defaultName.toLowerCase() === category.name.toLowerCase(),
+        ),
+    ),
   ];
+
+  // Preserve a category when editing an existing memory.
+  if (
+    form.category &&
+    !availableCategories.some(
+      (category) => category.name.toLowerCase() === form.category.toLowerCase(),
+    )
+  ) {
+    availableCategories.push({
+      _id: `existing-${form.category}`,
+      name: form.category,
+    });
+  }
 
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
