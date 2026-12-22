@@ -4202,3 +4202,424 @@ body {
     animation: none;
   }
 }
+
+/* =========================================
+    RECALL — SCRAPBOOK ADD / EDIT MODAL
+ ========================================= */
+
+.memory-form-overlay {
+  background: rgba(35, 35, 29, 0.58);
+  backdrop-filter: blur(5px);
+  padding: 24px;
+}
+
+.scrapbook-item-modal {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 34px 42px;
+  background: #fffdf6;
+  border: 2px solid var(--recall-ink);
+  border-radius: 8px;
+  box-shadow: 9px 9px 0 var(--recall-ink);
+  scrollbar-width: thin;
+  scrollbar-color: #aaa18e transparent;
+  animation: memory-modal-enter 0.28s ease-out;
+}
+
+@keyframes memory-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Topline */
+
+.memory-form-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed #c9c0ad;
+  color: #8c705a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.memory-form-sparkle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--recall-yellow);
+  border: 1.5px solid var(--recall-ink);
+  box-shadow: 2px 2px 0 var(--recall-ink);
+  transform: rotate(8deg);
+}
+
+/* Heading */
+
+.memory-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 27px 0 22px;
+}
+
+.memory-form-eyebrow {
+  color: #92745e;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.memory-form-heading h2 {
+  max-width: 570px;
+  margin-top: 9px;
+  color: var(--recall-ink);
+  font-family: "Playfair Display", serif;
+  font-size: clamp(25px, 4vw, 35px);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.memory-form-heading p {
+  margin-top: 9px;
+  color: #81796d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.memory-form-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  background: #f8eee5;
+  color: var(--recall-ink);
+  border: 1.5px solid var(--recall-ink);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.memory-form-close:hover {
+  transform: rotate(90deg);
+  background: #f5d8d0;
+}
+
+/* Decorative divider */
+
+.memory-form-divider {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 24px 0 29px;
+  color: #a58a6d;
+}
+
+.memory-form-divider span {
+  flex: 1;
+  height: 1px;
+  background: #d9d0bd;
+}
+
+/* Form sections */
+
+.scrapbook-item-modal form {
+  gap: 29px;
+}
+
+.memory-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 21px;
+  border: 1.5px solid var(--recall-ink);
+  border-radius: 5px;
+  background: #fffaf0;
+  box-shadow: 3px 3px 0 rgba(41, 43, 39, 0.13);
+}
+
+.memory-form-section:nth-of-type(2) {
+  background: #f8f4ff;
+}
+
+.memory-form-section:nth-of-type(3) {
+  background: #f3f8ef;
+}
+
+.memory-form-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #c9c0ad;
+}
+
+.memory-form-number {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+  background: var(--recall-yellow);
+  border: 1.5px solid var(--recall-ink);
+  border-radius: 50%;
+  font-family: "Playfair Display", serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.memory-form-section:nth-of-type(2) .memory-form-number {
+  background: #d9ccef;
+}
+
+.memory-form-section:nth-of-type(3) .memory-form-number {
+  background: #c8d9bc;
+}
+
+.memory-form-section-heading h3 {
+  color: var(--recall-ink);
+  font-family: "Playfair Display", serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.memory-form-section-heading p {
+  margin-top: 3px;
+  color: #81796d;
+  font-size: 11px;
+}
+
+/* Fields */
+
+.scrapbook-item-modal .memory-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #514c42;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.required-mark {
+  display: inline;
+  color: #b75e56;
+}
+
+.scrapbook-item-modal .memory-field input,
+.scrapbook-item-modal .memory-field select,
+.scrapbook-item-modal .memory-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1.5px solid #c9c0ad;
+  border-radius: 4px;
+  background: #fffefa;
+  color: var(--recall-ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.scrapbook-item-modal .memory-field input::placeholder,
+.scrapbook-item-modal .memory-field textarea::placeholder {
+  color: #aaa397;
+  font-weight: 400;
+}
+
+.scrapbook-item-modal .memory-field input:focus,
+.scrapbook-item-modal .memory-field select:focus,
+.scrapbook-item-modal .memory-field textarea:focus {
+  border-color: var(--recall-ink);
+  background: white;
+  box-shadow: 3px 3px 0 rgba(41, 43, 39, 0.14);
+}
+
+.scrapbook-item-modal .memory-field textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.memory-form-row {
+  gap: 17px;
+}
+
+.custom-category-field {
+  padding: 14px;
+  background: #fff5dc;
+  border: 1px dashed #b99b57;
+  border-radius: 4px;
+}
+
+/* Error */
+
+.memory-form-error {
+  padding: 12px 15px;
+  border: 1px solid #dba6a0;
+  border-radius: 4px;
+  background: #fff0ed;
+  color: #a44f48;
+  font-size: 12px;
+}
+
+/* Footer */
+
+.memory-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 17px;
+  padding-top: 20px;
+  border-top: 1px dashed #c9c0ad;
+}
+
+.memory-form-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #92816d;
+  font-family: "Playfair Display", serif;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.memory-form-note svg {
+  color: #bd7770;
+}
+
+.memory-form-actions {
+  margin-top: 0;
+}
+
+.memory-form-actions .secondary-button,
+.memory-form-actions .memory-submit-button {
+  min-height: 43px;
+  border: 1.5px solid var(--recall-ink);
+  border-radius: 4px;
+  font-size: 12px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.memory-form-actions .secondary-button {
+  background: #f1eee5;
+  color: var(--recall-ink);
+}
+
+.memory-form-actions .memory-submit-button {
+  background: var(--recall-ink);
+  color: #fffdf6;
+  box-shadow: 3px 3px 0 #aaa18e;
+}
+
+.memory-form-actions button:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--recall-ink);
+}
+
+.memory-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .memory-form-overlay {
+    padding: 12px;
+    place-items: center;
+  }
+
+  .scrapbook-item-modal {
+    max-height: 94vh;
+    padding: 23px 18px;
+    box-shadow: 5px 5px 0 var(--recall-ink);
+  }
+
+  .memory-form-heading {
+    margin-top: 21px;
+  }
+
+  .memory-form-heading h2 {
+    font-size: 26px;
+  }
+
+  .memory-form-section {
+    padding: 16px;
+    gap: 15px;
+  }
+
+  .memory-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .memory-form-actions {
+    width: 100%;
+  }
+
+  .memory-form-actions button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .scrapbook-item-modal {
+    padding: 19px 14px;
+  }
+
+  .memory-form-topline {
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+
+  .memory-form-heading h2 {
+    font-size: 23px;
+  }
+
+  .memory-form-section {
+    padding: 13px;
+  }
+
+  .memory-form-note {
+    font-size: 11px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .scrapbook-item-modal,
+  .memory-form-close,
+  .memory-form-actions button,
+  .scrapbook-item-modal .memory-field input,
+  .scrapbook-item-modal .memory-field select,
+  .scrapbook-item-modal .memory-field textarea {
+    animation: none;
+    transition: none;
+  }
+}
