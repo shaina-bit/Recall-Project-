@@ -1,7 +1,24 @@
-import { X, Heart, Pencil, Trash2, ExternalLink, Star } from "lucide-react";
+import {
+  X,
+  Heart,
+  Pencil,
+  Trash2,
+  ExternalLink,
+  Star,
+  Sparkles,
+} from "lucide-react";
 
 function ItemDetailsModal({ item, onClose, onEdit, onDelete, onFavorite }) {
   if (!item) return null;
+
+  const categoryIcons = {
+    Book: "📚",
+    Article: "📰",
+    Music: "🎵",
+    Movie: "🎬",
+    Podcast: "🎙️",
+    Video: "▶️",
+  };
 
   const handleEdit = () => {
     onClose();
@@ -13,86 +30,115 @@ function ItemDetailsModal({ item, onClose, onEdit, onDelete, onFavorite }) {
     onDelete(item._id);
   };
 
+  const status = item.status || "Want to";
+  const statusClass = status.toLowerCase().replaceAll(" ", "-");
+
   return (
-    <div className="modal-overlay" onMouseDown={onClose}>
+    <div className="modal-overlay details-overlay" onMouseDown={onClose}>
       <div
-        className="item-modal details-modal"
+        className="item-modal details-modal scrapbook-details"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="details-title"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="modal-heading">
-          <div>
-            <span className="header-eyebrow">YOUR PERSONAL ARCHIVE</span>
-            <h2>Your memory.</h2>
+        <div className="details-topbar">
+          <div className="details-brand">
+            <span className="details-brand-star">✳</span>
+            <span>FROM YOUR COLLECTION</span>
           </div>
 
           <button
             type="button"
-            className="icon-button"
+            className="icon-button details-close"
             onClick={onClose}
             aria-label="Close details"
           >
-            <X />
+            <X size={19} />
           </button>
         </div>
 
-        <div className="details-content">
-          <div className="details-category">
-            <span className="category-label">{item.category}</span>
-
-            <span
-              className={`status status-${(item.status || "Want to")
-                .toLowerCase()
-                .replaceAll(" ", "-")}`}
-            >
-              {item.status || "Want to"}
-            </span>
+        <div className="details-hero">
+          <div className="details-hero-icon">
+            {categoryIcons[item.category] || "📌"}
           </div>
 
-          <h2 className="details-title">{item.title}</h2>
+          <span className="details-category-label">{item.category}</span>
 
-          {item.creator && <p className="item-creator">by {item.creator}</p>}
+          <span className={`status details-status status-${statusClass}`}>
+            <span className="status-dot" />
+            {status}
+          </span>
 
-          {item.rating && (
-            <div
-              className="details-rating"
-              aria-label={`Rating: ${item.rating} out of 5`}
-            >
-              {[1, 2, 3, 4, 5].map((number) => (
-                <Star
-                  key={number}
-                  size={18}
-                  fill={number <= item.rating ? "currentColor" : "none"}
-                />
-              ))}
-              <span>{item.rating}/5</span>
+          <span className="details-decoration">✦</span>
+        </div>
+
+        <div className="details-main">
+          <span className="details-eyebrow">
+            A LITTLE SOMETHING WORTH REMEMBERING
+          </span>
+
+          <h2 className="details-title" id="details-title">
+            {item.title}
+          </h2>
+
+          {item.creator && <p className="details-creator">by {item.creator}</p>}
+
+          {item.rating != null && (
+            <div className="details-rating-card">
+              <div className="details-rating-heading">
+                <Sparkles size={16} />
+                <span>YOUR RATING</span>
+              </div>
+
+              <div className="details-rating">
+                {[1, 2, 3, 4, 5].map((number) => (
+                  <Star
+                    key={number}
+                    size={21}
+                    fill={number <= item.rating ? "currentColor" : "none"}
+                  />
+                ))}
+                <span>{item.rating}/5</span>
+              </div>
             </div>
           )}
 
           {item.description && (
-            <div className="details-section">
+            <section className="details-section">
+              <span className="details-section-label">THE STORY</span>
               <h3>About this memory</h3>
               <p>{item.description}</p>
-            </div>
+            </section>
           )}
 
           {item.review && (
-            <div className="details-section details-review">
+            <section className="details-section details-review">
+              <div className="details-review-heading">
+                <span className="details-section-label">
+                  A NOTE TO YOURSELF
+                </span>
+                <span className="details-review-decoration">♡</span>
+              </div>
+
               <h3>Your personal reflection</h3>
               <p>{item.review}</p>
-            </div>
+            </section>
           )}
 
           {item.tags?.length > 0 && (
-            <div className="details-section">
-              <h3>Tags</h3>
+            <section className="details-section">
+              <span className="details-section-label">FILED UNDER</span>
+              <h3>Little labels</h3>
+
               <div className="item-tags details-tags">
                 {item.tags.map((tag, index) => (
-                  <span key={index} className="tag">
-                    {tag}
+                  <span key={`${tag}-${index}`} className="tag">
+                    #{tag}
                   </span>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {item.url && (
@@ -108,30 +154,37 @@ function ItemDetailsModal({ item, onClose, onEdit, onDelete, onFavorite }) {
           )}
         </div>
 
-        <div className="modal-actions details-actions">
+        <div className="details-footer">
           <button
             type="button"
-            className={`icon-button ${item.isFavorite ? "favorited" : ""}`}
+            className={`details-favorite ${item.isFavorite ? "favorited" : ""}`}
             onClick={() => onFavorite(item._id)}
-            aria-label="Toggle favorite"
-            title="Toggle favorite"
+            aria-label={
+              item.isFavorite ? "Remove from favourites" : "Add to favourites"
+            }
           >
             <Heart size={19} fill={item.isFavorite ? "currentColor" : "none"} />
           </button>
 
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={handleDelete}
-          >
-            <Trash2 size={16} />
-            Delete
-          </button>
+          <div className="details-footer-actions">
+            <button
+              type="button"
+              className="secondary-button details-delete"
+              onClick={handleDelete}
+            >
+              <Trash2 size={16} />
+              Delete
+            </button>
 
-          <button type="button" className="primary-button" onClick={handleEdit}>
-            <Pencil size={16} />
-            Edit memory
-          </button>
+            <button
+              type="button"
+              className="primary-button details-edit"
+              onClick={handleEdit}
+            >
+              <Pencil size={16} />
+              Edit memory
+            </button>
+          </div>
         </div>
       </div>
     </div>
